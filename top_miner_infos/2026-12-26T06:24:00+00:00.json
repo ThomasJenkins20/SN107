@@ -1,0 +1,42 @@
+{
+  "round_id": "2026-12-26T06:24:00+00:00",
+  "region": "chr5:11013001-18347000",
+  "round_status": "completed",
+  "queried_at": "2026-12-27T13:22:04.284662+00:00",
+  "identity_revealed": true,
+  "collection_status": "revealed",
+  "scoring_version": null,
+  "top_miner": {
+    "hotkey": "5C5UdwumEs5L3yrw26QJRziFcsJCQdaK2JhePDLvzQhyYc9T",
+    "uid": null,
+    "identity_revealed": true,
+    "emission": 0.0,
+    "incentive": 0.0,
+    "rank": 1,
+    "combined_final": 0.8501875884733879,
+    "current_score": 0.8501875884733879,
+    "snp_final": 0.9892183288409705,
+    "indel_final": 0.96,
+    "weight": 0.01517143604395413,
+    "chain_weight": 0.01517143604395413,
+    "submitted_weight": 0.01517143604395413,
+    "derived_weight": null,
+    "weight_source": "submitted_history",
+    "eligible": true,
+    "submitted_eligible": true,
+    "derived_eligible": null,
+    "eligible_source": "submitted_history",
+    "participation_count": 18,
+    "history_available": true,
+    "validator_count": 6,
+    "status": "scored",
+    "tool_name": "gatk",
+    "submitted_at": "2026-12-26T06:44:48.995299+00:00",
+    "scored_at": "2026-12-26T08:43:09.209391+00:00"
+  },
+  "score_source": {
+    "official_rank_field": "current_score",
+    "raw_score_field": "combined_final",
+    "validator_count": 6
+  }
+}

@@ -89,3 +89,13 @@ htmlcov/
 .cursor/
 .aider*
 .windsurfrules
+
+# Local round data, optimization results, test outputs, and SSH keys
+/BAM_feature/
+/datasets/
+/optuna_results/
+/samples/
+/smac3_results/
+/testing_results/
+/sshkey
+/sshkey.pub

@@ -1,0 +1,8 @@
+{
+  "round_id": "2026-12-27T11:12:00+00:00",
+  "region": "chr7:40739001-47728000",
+  "round_status": "completed",
+  "queried_at": "2026-12-27T13:43:14.727438+00:00",
+  "identity_revealed": false,
+  "collection_status": "pending_reveal"
+}

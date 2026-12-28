@@ -1,0 +1,8 @@
+{
+  "round_id": "2026-12-27T12:24:00+00:00",
+  "region": "chr3:142819001-151117000",
+  "round_status": "scoring",
+  "queried_at": "2026-12-27T13:43:13.198329+00:00",
+  "identity_revealed": false,
+  "collection_status": "pending_reveal"
+}
