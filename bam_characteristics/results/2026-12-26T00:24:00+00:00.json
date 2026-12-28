@@ -1,0 +1,64 @@
+{
+  "round_id": "2026-12-26T00:24:00+00:00",
+  "region": "chr4:139749001-146240000",
+  "bam": "samples/2026-12-26T00:24:00+00:00/input.bam",
+  "reference": "datasets/reference/chr4/chr4.fa",
+  "characteristics": {
+    "repetitiveness": {
+      "value": 0.04871138560056427,
+      "unit": "score",
+      "description_ko": "반복서열 또는 정렬 불안정성이 의심되는 정도"
+    },
+    "gc_content": {
+      "value": 0.3837579725774149,
+      "unit": "fraction",
+      "description_ko": "분석 구간의 참조서열에서 G와 C가 차지하는 비률"
+    },
+    "gc_depth_bias": {
+      "value": null,
+      "unit": "not_computed",
+      "description_ko": "GC 함량에 따라 읽기 깊이가 치우치는 정도"
+    },
+    "mappability": {
+      "value": 0.9979253655285212,
+      "unit": "score",
+      "description_ko": "read가 하나의 참조 위치에 안정적으로 배치되는 정도"
+    },
+    "read_quality": {
+      "value": {
+        "mean_mapq": 59.42246653211767,
+        "mean_base_quality": 36.002403523379435,
+        "mean_read_length": 127.98978435923007,
+        "duplicate_fraction": 0.0,
+        "proper_pair_fraction": 0.9989047245585093
+      },
+      "unit": "summary",
+      "description_ko": "염기 품질과 정렬 품질을 종합한 읽기 신뢰도"
+    },
+    "analysis_purpose": {
+      "value": "unknown",
+      "unit": "category",
+      "description_ko": "변이 분석을 수행하는 목적; BAM만으로 자동 확정할 수 없음"
+    },
+    "analysis_environment": {
+      "value": {
+        "chromosome": "chr4",
+        "reference_build": null,
+        "platform": null,
+        "paired_end": true
+      },
+      "unit": "metadata",
+      "description_ko": "참조·염색체·플랫폼·paired-end 분석 환경 정보"
+    }
+  },
+  "raw_counts": {
+    "total_reads": 1269478,
+    "mapped_reads": 1269426,
+    "low_mapq_reads": 2430,
+    "duplicates": 0,
+    "secondary": 0,
+    "supplementary": 152,
+    "softclip_bases": 303634,
+    "mismatch_bases": 0
+  }
+}

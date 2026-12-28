@@ -1,0 +1,12 @@
+{
+  "round_id": "2026-12-26T14:48:00+00:00",
+  "region": "chr4:171733001-181880000",
+  "study_name": "gatk_2026_12_26T14_48_00_00_00",
+  "target_score": null,
+  "requested_threads": null,
+  "effective_threads": null,
+  "target_reached": false,
+  "completed_trials": 20,
+  "best_score": 0.841526,
+  "best_trial": 8
+}

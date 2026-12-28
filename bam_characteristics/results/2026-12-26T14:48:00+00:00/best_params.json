@@ -1,0 +1,12 @@
+{
+  "min_base_quality_score": 26,
+  "min_mapping_quality_score": 31,
+  "base_quality_score_threshold": 10,
+  "standard_min_confidence_threshold_for_calling": 11.206190725775839,
+  "min_pruning": 2,
+  "max_alternate_alleles": 4,
+  "min_dangling_branch_length": 8,
+  "max_num_haplotypes_in_population": 175,
+  "adaptive_pruning_initial_error_rate": 0.0059487468132197715,
+  "pruning_lod_threshold": 1.6164992061706274
+}
