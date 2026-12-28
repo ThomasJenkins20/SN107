@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Optimize GATK parameters independently for one downloaded round."""
-import argparse, csv, json, re, shutil, subprocess, sys, tempfile, threading, time
+import argparse, csv, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 try:
     import optuna
@@ -63,6 +63,18 @@ def score_round(directory, region, config):
         match = re.search(r"COMBINED_FINAL\s+([0-9.]+)", run.stdout)
         return float(match.group(1)) if match and run.returncode == 0 else None
 
+def docker_cpu_count():
+    result = subprocess.run(["docker", "info", "--format", "{{.NCPU}}"], text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "Docker daemon is unavailable")
+    try:
+        cpus = int(result.stdout.strip())
+    except ValueError:
+        raise RuntimeError(f"Docker returned an invalid CPU count: {result.stdout.strip()!r}")
+    if cpus < 1: raise RuntimeError(f"Docker returned an unusable CPU count: {cpus}")
+    return cpus
+
 def ensure_sdf(region):
     chrom = region.split(":", 1)[0]
     sdf_dir = Path("datasets/reference") / chrom / f"{chrom}.sdf"
@@ -94,11 +106,13 @@ def main():
     parser.add_argument("--samples", default="samples")
     parser.add_argument("--config", default="configs/gatk.conf")
     parser.add_argument("--trials", type=int, default=50)
+    parser.add_argument("--threads", type=int, help="fixed CPU/native Pair-HMM thread count for every trial")
     parser.add_argument("--target-score", type=float, default=None, help="stop early when this score is reached")
     parser.add_argument("--output", default="optuna_results")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     if args.trials < 1: parser.error("--trials must be positive")
+    if args.threads is not None and args.threads < 1: parser.error("--threads must be positive")
     if args.target_score is not None and not 0.0 <= args.target_score <= 1.0: parser.error("--target-score must be between 0 and 1")
     base = Path(args.config); direct = Path(args.samples) / args.round_id
     directory = direct if direct.is_dir() else None
@@ -112,6 +126,13 @@ def main():
     if directory is None: parser.error(f"round not found: {args.round_id}")
     if not base.is_file(): parser.error(f"config not found: {base}")
     if not region: parser.error("region missing from metadata.json")
+    effective_threads = args.threads
+    if args.threads is not None:
+        try: docker_cpus = docker_cpu_count()
+        except (OSError, subprocess.TimeoutExpired, RuntimeError) as exc: parser.error(f"could not query Docker CPU count: {exc}")
+        host_cpus = os.cpu_count() or 1
+        effective_threads = min(args.threads, docker_cpus, host_cpus)
+        print(f"REQUESTED_THREADS: {args.threads}\nDOCKER_CPUS: {docker_cpus}\nHOST_CPUS: {host_cpus}\nEFFECTIVE_THREADS: {effective_threads}", flush=True)
     missing = [name for name in FILES if not (directory / name).is_file()]
     if missing: parser.error(f"missing round files: {', '.join(missing)}")
     try:
@@ -127,6 +148,8 @@ def main():
     def objective(trial):
         started = time.monotonic()
         params = {key: (trial.suggest_int(key, *bounds) if isinstance(bounds[0], int) else trial.suggest_float(key, *bounds, log=True)) for key, bounds in spaces.items()}
+        if effective_threads is not None:
+            params["threads"] = effective_threads
         config = out / f"trial_{trial.number}.conf"; write_config(base, params, config)
         score = score_round(directory, region, config)
         status = "complete" if score is not None else "failed"
@@ -155,11 +178,15 @@ def main():
     if not completed:
         print("No completed trial with a valid score. Check trial_history.jsonl for failure details.", file=sys.stderr)
         return 1
-    best = max(completed, key=lambda t: t.value); write_config(base, best.params, out / "best_config.conf")
-    (out / "best_params.json").write_text(json.dumps(best.params, indent=2) + "\n")
-    state = {"round_id": args.round_id, "region": region, "study_name": study_name, "target_score": args.target_score, "target_reached": args.target_score is not None and best.value >= args.target_score, "completed_trials": len(study.trials), "best_score": best.value, "best_trial": best.number}
+    best = max(completed, key=lambda t: t.value)
+    best_params = dict(best.params)
+    if effective_threads is not None:
+        best_params["threads"] = effective_threads
+    write_config(base, best_params, out / "best_config.conf")
+    (out / "best_params.json").write_text(json.dumps(best_params, indent=2) + "\n")
+    state = {"round_id": args.round_id, "region": region, "study_name": study_name, "target_score": args.target_score, "requested_threads": args.threads, "effective_threads": effective_threads, "target_reached": args.target_score is not None and best.value >= args.target_score, "completed_trials": len(study.trials), "best_score": best.value, "best_trial": best.number}
     (out / "optimization_state.json").write_text(json.dumps(state, indent=2) + "\n")
-    (out / "best_score.json").write_text(json.dumps({"round_id": args.round_id, "region": region, "score": best.value, "trial": best.number}, indent=2) + "\n")
+    (out / "best_score.json").write_text(json.dumps({"round_id": args.round_id, "region": region, "score": best.value, "trial": best.number, "requested_threads": args.threads, "effective_threads": effective_threads}, indent=2) + "\n")
     print(f"Best score for {args.round_id}: {best.value:.6f}")
     print(f"Saved: {out / 'best_config.conf'}")
 
